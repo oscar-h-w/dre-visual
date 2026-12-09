@@ -17,4 +17,31 @@ function draw() {
         box(100, 100, 1)
         pop()
     }
+    // floor
+    push()
+    translate(0, 50, 0)
+    rotateX(HALF_PI)
+    plane(300, 300)
+    pop()
+    push()
+    for (let i = 0; i < 4; i++){
+        rotateY(HALF_PI);
+        push()
+        translate(0, 0, 150)
+        plane(300, 100)
+        pop()
+    }
+    pop()
+    push()
+    fill(backgroundColor)
+    noStroke()
+    translate(0, -50, -75)
+    rotateX(HALF_PI)
+    plane(300, 150)
+    pop()
+
+}
+
+function windowResized(){
+    resizeCanvas(windowWidth, windowHeight)
 }
