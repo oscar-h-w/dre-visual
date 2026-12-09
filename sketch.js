@@ -1,25 +1,20 @@
-let WIDTH = windowWidth;
-let HEIGHT = windowHeight;
-
+let backgroundColor = 40
 
 
 function setup() {
-    createCanvas(WIDTH, HEIGHT, WEBGL);
+    createCanvas(windowWidth, windowHeight, WEBGL);
 }
 
 function draw() {
-    background(30);
-}
-
-class lineGraph{
-    constructor(data){
-        this.data = data;
-    }
-    draw(){
-        beginShape()
-        for (let i = 0; i < this.data.length; i++){
-            vertex(i/this.data.length * WIDTH - WIDTH / 2, this.data[i])
-        }
-        endShape()
+    background(backgroundColor);
+    orbitControl();
+    fill(100)
+    // mirror mask
+    // x-axis divider
+    for (let i = -1; i < 2; i += 2) {
+        push()
+        translate(i * 100, 0, 0)
+        box(100, 100, 1)
+        pop()
     }
 }
