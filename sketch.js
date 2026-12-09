@@ -1,3 +1,4 @@
+// Only the front faces of planes take light
 let backgroundColor = 40
 let roomWidth = 300;
 let roomDepth = 300;
@@ -26,14 +27,26 @@ function draw() {
     }
     // floor
     push()
-    translate(0, 50, 0)
+    translate(0, roomHeight/2, 0)
     rotateX(HALF_PI)
-    plane(300, 300)
+    plane(roomWidth, 2*roomDepth)
     pop()
     push()
+    // side walls
     for (let i = -1; i < 2; i+=2){
         push()
         translate(i * roomWidth / 2, 0, 0)
+        // Rotate the plane so its front face faces the light
+        rotateY(HALF_PI + PI * Math.max(i, 0));
+        plane(roomDepth * 2, roomHeight)
+        pop()
+    }
+    // front/back walls
+    for (let i = -1; i < 2; i+=2){
+        push()
+        translate(0, 0, i * roomDepth)
+        // Rotate the plane so its front face faces the light
+        rotateY(PI * Math.max(0, i));
         plane(roomWidth, roomHeight)
         pop()
     }
