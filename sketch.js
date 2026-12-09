@@ -26,11 +26,12 @@ function draw() {
     plane(300, 300)
     pop()
     push()
-    for (let i = 0; i < 2; i++){
+    for (let i = 0; i < 4; i++){
         push()
+        translate(0, 0, 150)
         plane(300, 100)
         pop()
-        rotateY(PI)
+        rotateY(HALF_PI)
     }
     pop()
     push()
