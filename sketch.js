@@ -18,7 +18,7 @@ function setup() {
 function draw() {
     background(backgroundColor);
     // debugMode()
-    orbitControl();
+    orbitControl(0.5, 0.5, 0.5);
     fill(wallColor);
     specularMaterial(wallSpecular);
     noStroke();
@@ -63,7 +63,6 @@ function draw() {
     rotateX(HALF_PI);
     plane(roomWidth, 2 * roomDepth);
     pop();
-    push();
     // side walls
     for (let i = -1; i < 2; i += 2) {
         push();
@@ -82,7 +81,11 @@ function draw() {
         plane(roomWidth, roomHeight);
         pop();
     }
-    pop();
+    // Mirror pane
+    push()
+    fill(color(100, 100, 100, 200))
+    plane(roomWidth, roomHeight)
+    pop()
     // Top mask
     push();
     translate(0, -roomHeight / 2, -roomDepth / 2);
@@ -103,7 +106,12 @@ function draw() {
         pop()
     }
     pop()
+    drawServer()
     // translate(0, 0, -roomDepth / 2)
+}
+
+function drawServer(){
+    // TODO
 }
 
 function windowResized() {
