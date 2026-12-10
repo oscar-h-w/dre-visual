@@ -3,6 +3,7 @@
 let backgroundColor = [150, 150, 150];
 let wallColor = [155, 155, 155];
 let wallSpecular = [100, 100, 100];
+let mirrorFilterColor = [10, 10,10,100]
 let pointIntensity = 0.3;
 let ambientLightIntensity = 0.9;
 let directionalLightIntensity = 0;
@@ -81,9 +82,9 @@ function draw() {
         plane(roomWidth, roomHeight);
         pop();
     }
-    // Mirror pane
+    // Mirror filter pane
     push()
-    fill(color(100, 100, 100, 200))
+    fill(color(mirrorFilterColor))
     plane(roomWidth, roomHeight)
     pop()
     // Top mask
