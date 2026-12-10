@@ -1,10 +1,10 @@
 // Only the front faces of planes take light
 // Economist red
-let backgroundColor = [20, 50, 120];
+let backgroundColor = [80, 90, 220];
 let wallColor = [155, 155, 155];
 let wallSpecular = [100, 100, 100];
 let pointIntensity = 0.3;
-let ambientLightIntensity = 0.4;
+let ambientLightIntensity = 0.9;
 let roomWidth = 300;
 let roomDepth = 300;
 let roomHeight = 100;
