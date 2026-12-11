@@ -1,9 +1,10 @@
 // Only the front faces of planes take light
-// Economist red
+// ignore the pollution
 let backgroundColor = Array(3).fill(70);
 let wallColor = [155, 155, 155];
 let wallSpecular = [10, 10, 10];
-let mirrorFilterColor = [255, 255, 255, 75];
+let mirrorFilterColor1 = [255, 255, 255, 75];
+let mirrorFilterColor2 = [50, 50, 50, 100];
 let serverSpecular = [50, 50, 50];
 let serverColor = [30, 30, 30];
 let pointIntensity = 0.3;
@@ -19,12 +20,17 @@ let serverDepth = 70;
 let serverCornerRadius = 10;
 let serverBoxWidth = 50;
 let serverBoxHeight = 20;
-let antiClippingOffset = 0.01;
+let antiClippingOffset = 0.1;
+let fovY = 90;
+let zNear = 5;
+let zFar = 5000;
 let assets = {
     noiseTexture: null,
     chair: { model: null, box: null },
 };
 let serverModel;
+
+// cspell:ignore lerp
 
 async function setup() {
     assets.noiseTexture = await loadImage("/assets/image.png");
@@ -32,10 +38,12 @@ async function setup() {
     createCanvas(windowWidth, windowHeight, WEBGL);
     serverModel = buildGeometry(drawServer);
     assets.chair.box = assets.chair.model.calculateBoundingBox();
+    perspective(radians(fovY), width / height, zNear, zFar);
 }
 
 function draw() {
     background(backgroundColor);
+    translate(0, 0, -roomDepth / 2);
     // debugMode();
     orbitControl();
     drawRoom();
@@ -73,7 +81,11 @@ function drawMirroredRoomContents() {
             model(serverModel);
             let pattern = [0, 0, 0];
             for (let k = 0; k < 3; k++) {
-                let noiseValue = noise(100 * i * j, 10 * k, round(millis() * 0.003)*0.05);
+                let noiseValue = noise(
+                    100 * i * j,
+                    10 * k,
+                    round(millis() * 0.003) * 0.05,
+                );
                 let finalValue =
                     noiseValue < 0.4 ? 0 : noiseValue > 0.7 ? 2 : 1;
                 pattern[k] = finalValue;
@@ -121,12 +133,12 @@ function drawServer() {
         }
     }
     // knob
-    push()
-    fill(backgroundColor)
-    translate(serverBoxWidth/2, 0, -serverDepth / 2 - 1)
-    rotateX(HALF_PI)
-    cylinder(5,5)
-    pop()
+    push();
+    fill(backgroundColor);
+    translate(serverBoxWidth / 2, 0, -serverDepth / 2 - 1);
+    rotateX(HALF_PI);
+    cylinder(5, 5);
+    pop();
     pop();
 }
 
@@ -248,12 +260,28 @@ function drawRoom() {
 function drawMirrorPane() {
     // Mirror filter pane
     push();
-    tint(mirrorFilterColor);
+    let adjustedMillis = millis() / 1000 - 3;
+    let currentColor = lerpArrays(
+        mirrorFilterColor1,
+        mirrorFilterColor2,
+        Math.min(Math.max(adjustedMillis, 0), 1),
+    );
+    tint(currentColor);
     texture(assets.noiseTexture);
     plane(roomWidth, roomHeight);
     pop();
 }
 
+// a and b must have same length
+function lerpArrays(a, b, amt) {
+    let returnArray = [];
+    for (let i = 0; i < Math.min(a.length, b.length); i++) {
+        returnArray[i] = lerp(a[i], b[i], amt);
+    }
+    return returnArray;
+}
+
 function windowResized() {
     resizeCanvas(windowWidth, windowHeight);
+    perspective(radians(fovY), width / height, zNear, zFar);
 }
