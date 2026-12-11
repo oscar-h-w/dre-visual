@@ -5,24 +5,30 @@ let wallColor = [155, 155, 155];
 let wallSpecular = [10, 10, 10];
 let mirrorFilterColor = [255, 255, 255, 100];
 let serverSpecular = [50, 50, 50];
-let serverColor = [10, 10, 10];
+let serverColor = [30, 30, 30];
 let pointIntensity = 0.3;
 let ambientLightIntensity = 0.9;
-let directionalLightIntensity = 0;
+let directionalLightIntensity = 0.9;
+let directionalLightDirection = [0.5, -1, 0];
 let roomWidth = 300;
-let roomDepth = 500;
+let roomDepth = 400;
 let roomHeight = 150;
 let gapX = 125;
 let gapY = 125;
-let serverDepth = 100;
+let serverDepth = 70;
 let serverCornerRadius = 10;
 let serverBoxWidth = 50;
 let serverBoxHeight = 20;
-let noiseTexture;
+let antiClippingOffset = 0.01;
+let assets = {
+    noiseTexture: null,
+    chair: null,
+};
 let serverModel;
 
 async function setup() {
-    noiseTexture = await loadImage("assets/image.png");
+    assets.noiseTexture = await loadImage("/assets/image.png");
+    assets.officeChair = await loadModel("/assets/office-chair.obj");
     createCanvas(windowWidth, windowHeight, WEBGL);
     serverModel = buildGeometry(drawServer);
 }
@@ -30,15 +36,48 @@ async function setup() {
 function draw() {
     background(backgroundColor);
     debugMode();
-    orbitControl(0.5, 0.5, 0.5);
-    drawRoom()
-    for (let i = -1; i <= 1; i++) {
-        for (let j = -1; j <= 1; j++) {
-            model(serverModel);
-        }
+    orbitControl();
+    drawRoom();
+    // draw a rack of servers
+    for (let i = -1; i <= 1; i += 2) {
+        push();
+        scale(1, 1, i);
+        drawMirroredRoomContents();
+        pop();
     }
+    // draw clear pane last so that objects will be visible through it
+    drawMirrorPane();
 }
 
+function drawMirroredRoomContents() {
+    // servers
+    push();
+    translate(
+        0,
+        (roomHeight -
+            serverBoxHeight -
+            2 * serverCornerRadius -
+            antiClippingOffset) /
+            2,
+        roomDepth - serverDepth / 2 - antiClippingOffset,
+    );
+    for (let i = -1.5; i <= 0; i += 1) {
+        for (let j = 0; j < 3; j++) {
+            push();
+            translate(
+                i * (serverBoxWidth + 2 * serverCornerRadius),
+                -(serverBoxHeight + 2 * serverCornerRadius) * j,
+                0,
+            );
+            model(serverModel);
+            pop();
+        }
+    }
+    pop();
+    // chair
+    // TODO: verify load
+    model(assets.officeChair)
+}
 function drawServer() {
     push();
     fill(serverColor);
@@ -68,7 +107,7 @@ function drawServer() {
     pop();
 }
 
-function drawRoom(){
+function drawRoom() {
     fill(wallColor);
     specularMaterial(wallSpecular);
     noStroke();
@@ -92,12 +131,12 @@ function drawRoom(){
     );
     ambientLight(255 * ambientLightIntensity);
     directionalLight(
-        255 * directionalLightIntensity,
-        255 * directionalLightIntensity,
-        255 * directionalLightIntensity,
-        0,
-        -1,
-        0.1,
+        [
+            255 * directionalLightIntensity,
+            255 * directionalLightIntensity,
+            255 * directionalLightIntensity,
+        ],
+        ...directionalLightDirection,
     );
     // mirror mask
     // horizontal dividers
@@ -138,12 +177,6 @@ function drawRoom(){
         plane(roomWidth, roomHeight);
         pop();
     }
-    // Mirror filter pane
-    push();
-    tint(mirrorFilterColor);
-    texture(noiseTexture);
-    plane(roomWidth, roomHeight);
-    pop();
     // Top mask
     push();
     translate(0, -roomHeight / 2, -roomDepth / 2);
@@ -158,11 +191,20 @@ function drawRoom(){
     noLights();
     for (let i = -1; i < 2; i += 2) {
         push();
-        translate(i * (roomWidth / 2 + 0.1), 0, -roomDepth / 2);
+        translate(i * (roomWidth / 2 + antiClippingOffset), 0, -roomDepth / 2);
         rotateY(HALF_PI + PI * Math.max(0, i));
         plane(roomDepth, roomHeight);
         pop();
     }
+    pop();
+}
+
+function drawMirrorPane() {
+    // Mirror filter pane
+    push();
+    tint(mirrorFilterColor);
+    texture(assets.noiseTexture);
+    plane(roomWidth, roomHeight);
     pop();
 }
 
