@@ -73,7 +73,7 @@ function drawMirroredRoomContents() {
             model(serverModel);
             let pattern = [0, 0, 0];
             for (let k = 0; k < 3; k++) {
-                let noiseValue = noise(1000 * i, 50 * j * k, round(millis() * 0.003)*0.05);
+                let noiseValue = noise(100 * i * j, 10 * k, round(millis() * 0.003)*0.05);
                 let finalValue =
                     noiseValue < 0.4 ? 0 : noiseValue > 0.7 ? 2 : 1;
                 pattern[k] = finalValue;
