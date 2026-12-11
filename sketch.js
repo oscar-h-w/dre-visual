@@ -1,10 +1,11 @@
 // Only the front faces of planes take light
 // ignore the pollution
+// Chair flips from 5000 to 5200
 let backgroundColor = Array(3).fill(70);
 let wallColor = [155, 155, 155];
 let wallSpecular = [10, 10, 10];
 let mirrorFilterColor1 = [255, 255, 255, 75];
-let mirrorFilterColor2 = [50, 50, 50, 100];
+let mirrorFilterColor2 = [100, 100, 100, 240];
 let serverSpecular = [50, 50, 50];
 let serverColor = [30, 30, 30];
 let pointIntensity = 0.3;
@@ -21,7 +22,7 @@ let serverCornerRadius = 10;
 let serverBoxWidth = 50;
 let serverBoxHeight = 20;
 let antiClippingOffset = 0.1;
-let fovY = 90;
+let fovY = 70;
 let zNear = 5;
 let zFar = 5000;
 let assets = {
@@ -260,12 +261,13 @@ function drawRoom() {
 function drawMirrorPane() {
     // Mirror filter pane
     push();
-    let adjustedMillis = millis() / 1000 - 3;
-    let currentColor = lerpArrays(
-        mirrorFilterColor1,
-        mirrorFilterColor2,
-        Math.min(Math.max(adjustedMillis, 0), 1),
-    );
+    // let adjustedMillis = millis() / 1000 - 3;
+    // let currentColor = lerpArrays(
+    //     mirrorFilterColor1,
+    //     mirrorFilterColor2,
+    //     Math.min(Math.max(adjustedMillis, 0), 1),
+    // );
+    currentColor = (millis() > 5000 && millis() < 5200)?mirrorFilterColor2:mirrorFilterColor1;
     tint(currentColor);
     texture(assets.noiseTexture);
     plane(roomWidth, roomHeight);
