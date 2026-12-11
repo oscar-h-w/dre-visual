@@ -71,8 +71,8 @@ function drawMirroredRoomContents() {
                 0,
             );
             model(serverModel);
-            let pattern = [0, 0, 0, 0];
-            for (let k = 0; k < 4; k++) {
+            let pattern = [0, 0, 0];
+            for (let k = 0; k < 3; k++) {
                 let noiseValue = noise(1000 * i, 50 * j * k, round(millis() * 0.003)*0.05);
                 let finalValue =
                     noiseValue < 0.4 ? 0 : noiseValue > 0.7 ? 2 : 1;
@@ -120,16 +120,23 @@ function drawServer() {
             pop();
         }
     }
+    // knob
+    push()
+    fill(backgroundColor)
+    translate(serverBoxWidth/2, 0, -serverDepth / 2 - 1)
+    rotateX(HALF_PI)
+    cylinder(5,5)
+    pop()
     pop();
 }
 
-function drawServerLights(pattern = [1, 1, 1, 1]) {
+function drawServerLights(pattern = [1, 1, 1]) {
     // each server has 4 lights
     push();
     specularMaterial(0, 0, 0);
     fill("black");
     translate(0, 0, -serverDepth / 2);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
         push();
         if (pattern[i] == 2) {
             emissiveMaterial(0, 0, 255);
