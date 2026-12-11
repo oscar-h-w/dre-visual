@@ -3,7 +3,7 @@
 let backgroundColor = Array(3).fill(70);
 let wallColor = [155, 155, 155];
 let wallSpecular = [10, 10, 10];
-let mirrorFilterColor = [255, 255, 255, 100];
+let mirrorFilterColor = [255, 255, 255, 75];
 let serverSpecular = [50, 50, 50];
 let serverColor = [30, 30, 30];
 let pointIntensity = 0.3;
