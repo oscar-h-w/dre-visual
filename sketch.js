@@ -1,9 +1,11 @@
 // Only the front faces of planes take light
 // Economist red
-let backgroundColor = [150, 150, 150];
+let backgroundColor = [130, 130, 130];
 let wallColor = [155, 155, 155];
 let wallSpecular = [10, 10, 10];
-let mirrorFilterColor = [255, 255, 255, 100]
+let mirrorFilterColor = [255, 255, 255, 100];
+let serverSpecular = [50, 50, 50];
+let serverColor = [10, 10, 10];
 let pointIntensity = 0.3;
 let ambientLightIntensity = 0.9;
 let directionalLightIntensity = 0;
@@ -11,17 +13,62 @@ let roomWidth = 300;
 let roomDepth = 500;
 let roomHeight = 150;
 let gapX = 125;
-let gapY = 125
+let gapY = 125;
+let serverDepth = 100;
+let serverCornerRadius = 10;
+let serverBoxWidth = 50;
+let serverBoxHeight = 20;
 let noiseTexture;
+let serverModel;
+
 async function setup() {
-    noiseTexture = await loadImage("assets/image.png")
+    noiseTexture = await loadImage("assets/image.png");
     createCanvas(windowWidth, windowHeight, WEBGL);
+    serverModel = buildGeometry(drawServer);
 }
 
 function draw() {
     background(backgroundColor);
-    debugMode()
+    debugMode();
     orbitControl(0.5, 0.5, 0.5);
+    drawRoom()
+    for (let i = -1; i <= 1; i++) {
+        for (let j = -1; j <= 1; j++) {
+            model(serverModel);
+        }
+    }
+}
+
+function drawServer() {
+    push();
+    fill(serverColor);
+    specularMaterial(serverSpecular);
+    // center box
+    box(serverBoxWidth, serverBoxHeight, serverDepth);
+    for (let i = -1; i < 2; i += 2) {
+        for (let j = -1; j < 2; j += 2) {
+            // cylinder for corner
+            push();
+            translate((i * serverBoxWidth) / 2, (j * serverBoxHeight) / 2, 0);
+            rotateX(HALF_PI);
+            cylinder(serverCornerRadius, serverDepth);
+            pop();
+            // box faces
+            push();
+            if (i > 0) {
+                translate(0, j * serverCornerRadius, 0);
+                box(serverBoxWidth, serverBoxHeight, serverDepth);
+            } else {
+                translate(j * serverCornerRadius, 0, 0);
+                box(serverBoxWidth, serverBoxHeight, serverDepth);
+            }
+            pop();
+        }
+    }
+    pop();
+}
+
+function drawRoom(){
     fill(wallColor);
     specularMaterial(wallSpecular);
     noStroke();
@@ -44,7 +91,14 @@ function draw() {
         roomDepth / 2,
     );
     ambientLight(255 * ambientLightIntensity);
-    directionalLight(255 * directionalLightIntensity, 255 * directionalLightIntensity, 255 * directionalLightIntensity, 0, -1, 0.1)
+    directionalLight(
+        255 * directionalLightIntensity,
+        255 * directionalLightIntensity,
+        255 * directionalLightIntensity,
+        0,
+        -1,
+        0.1,
+    );
     // mirror mask
     // horizontal dividers
     for (let i = -1; i < 2; i += 2) {
@@ -85,63 +139,31 @@ function draw() {
         pop();
     }
     // Mirror filter pane
-    push()
-    tint(mirrorFilterColor)
+    push();
+    tint(mirrorFilterColor);
     texture(noiseTexture);
-    plane(roomWidth, roomHeight)
-    pop()
+    plane(roomWidth, roomHeight);
+    pop();
     // Top mask
     push();
     translate(0, -roomHeight / 2, -roomDepth / 2);
     rotateX(HALF_PI);
-    fill(backgroundColor)
+    fill(backgroundColor);
     noLights();
     plane(roomWidth, roomDepth);
     pop();
     // side masks
     push();
-    fill(backgroundColor)
+    fill(backgroundColor);
     noLights();
     for (let i = -1; i < 2; i += 2) {
-        push()
+        push();
         translate(i * (roomWidth / 2 + 0.1), 0, -roomDepth / 2);
-        rotateY(HALF_PI + PI * Math.max(0, i))
-        plane(roomDepth, roomHeight)
-        pop()
+        rotateY(HALF_PI + PI * Math.max(0, i));
+        plane(roomDepth, roomHeight);
+        pop();
     }
-    pop()
-    // filter(BLUR, 0)
-    drawServer()
-}
-
-function drawServer() {
-    let depth = 100;
-    let cornerRadius = 10;
-    let boxWidth = 60;
-    // let boxHeight = 20
-    fill('black')
-    specularMaterial(40, 40, 40)
-    // center box
-    box(boxWidth, boxWidth, depth)
-    for (let i = -1; i < 2; i += 2) {
-        for (let j = -1; j < 2; j += 2) {
-            // cylinder for corner
-            push()
-            translate(i * boxWidth / 2, j * boxWidth / 2, 0)
-            rotateX(HALF_PI)
-            cylinder(cornerRadius, depth)
-            pop()
-            // box face
-            push()
-            if (i > 0) {
-                translate(0, j * boxWidth / 2, 0)
-            } else {
-                translate(j * (boxWidth/2 - cornerRadius), 0, 0)
-            }
-            box(boxWidth, boxWidth, depth)
-            pop()
-        }
-    }
+    pop();
 }
 
 function windowResized() {
