@@ -6,7 +6,7 @@ let wallSpecular = [10, 10, 10];
 let mirrorFilterColor1 = [255, 255, 255, 75];
 let mirrorFilterColor2 = [100, 100, 100, 240];
 let serverSpecular = [50, 50, 50];
-let serverColor = [30, 30, 30];
+let serverColor = [30, 30, 30, 255];
 let pointIntensity = 0.3;
 let ambientLightIntensity = 0.9;
 let directionalLightIntensity = 0.9;
@@ -59,15 +59,21 @@ function draw() {
                 drawUprightChair();
             } else {
                 drawTippedChair();
-                push()
-            translate(0, 0, 100)
-            for (let i = -2; i <= 2; i++){
-                push()
-                translate(i*50, 0, 0)
-                drawPerson()
-                pop()
-            }
-            pop()
+                push();
+                translate(0, 0, 100);
+                let translucentPersonColor = serverColor;
+                translucentPersonColor[3] = 150
+                for (let i = 0; i < 12; i++) {
+                    for (let j = -2; j <= 2; j++) {
+                        if (i === 0 && j === 0) continue;
+                        push();
+                        translate(j * 50, /*-10*cos(millis()*0.001+0.5*i)*/0, 0);
+                        drawPerson(0, translucentPersonColor);
+                        pop();
+                    }
+                    translate(0, 0, 30);
+                }
+                pop();
             }
         }
         pop();
@@ -112,7 +118,7 @@ function drawMirroredRoomContents() {
             pop();
         }
     }
-    let armWave = 0.8;
+    let armWave = 0;
     // the wave is 5000 ms of hardcoded quartic
     if (millis() < 5000) {
         // mess.
@@ -126,8 +132,7 @@ function drawMirroredRoomContents() {
     }
     pop();
     push();
-    translate(0, 0, -150);
-    console.log(armWave);
+    translate(0, 0, -100);
     drawPerson(armWave);
     pop();
     if (millis() < transitionStart) {
@@ -158,9 +163,10 @@ function drawTippedChair() {
     pop();
 }
 
-function drawPerson(armAngle = 0.8) {
+function drawPerson(armAngle = 0, fillColor=serverColor) {
     push();
-    fill(serverColor);
+    fill(fillColor);
+    // TODO: fill(color(255, 0, 0, 50))
     translate(0, roomHeight / 2 - 55, 0);
     specularMaterial(serverSpecular);
     // body
@@ -168,6 +174,7 @@ function drawPerson(armAngle = 0.8) {
     // head
     push();
     translate(0, -20, 0);
+    rotateX(HALF_PI)
     sphere(10);
     pop();
     // legs
@@ -179,7 +186,7 @@ function drawPerson(armAngle = 0.8) {
         translate(
             (-length * Math.sin(angle)) / 2,
             15 + (length * Math.cos(angle)) / 2 - 1,
-            0,
+            i * antiClippingOffset,
         );
         rotateZ(angle);
         box(5, length, 5);
@@ -189,12 +196,12 @@ function drawPerson(armAngle = 0.8) {
     for (let i = -1; i <= 1; i += 2) {
         push();
         scale(i, 1, 1);
-        let angle = armAngle;
+        let angle = armAngle+0.8;
         let length = 30;
         translate(
             (-length * Math.sin(angle)) / 2,
             (length * Math.cos(angle)) / 2 - 4,
-            0,
+            antiClippingOffset,
         );
         rotateZ(angle);
         box(5, length, 5);
