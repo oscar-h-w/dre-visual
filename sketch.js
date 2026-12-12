@@ -1,3 +1,47 @@
+let words = [
+    "AI",
+    "Artificial intelligence",
+    "game-changing",
+    "ChatGPT",
+    "innovation",
+    "applications",
+    "negative",
+    "dystopian",
+    "more",
+    "existing",
+    "reality",
+    "surveil",
+    "Internet ",
+    "surveillance state",
+    "algorithms",
+    "censor",
+    "inequality",
+    "higher incomes",
+    "encourage ",
+    "children",
+    "boost",
+    "trick",
+    "hurt",
+    "elections",
+    "scams",
+    "CVEs",
+    "CVEs!",
+    "CVEs!!",
+    "third quarter of 2026",
+    "exploited",
+    "fear",
+    "doubt",
+    "division",
+    "kill",
+    "lunacy",
+    "polarisation",
+    "challenging",
+    "r/AmITheAsshole",
+    "society",
+    "oppress",
+    "divorced from reality",
+];
+let scrollingTexts = [];
 // Only the front faces of planes take light
 // ignore the pollution
 let backgroundColor = Array(3).fill(70);
@@ -20,7 +64,7 @@ let serverDepth = 70;
 let serverCornerRadius = 10;
 let serverBoxWidth = 50;
 let serverBoxHeight = 20;
-let personDepth = 100
+let personDepth = 100;
 let antiClippingOffset = 0.1;
 let fovY = 70;
 let zNear = 5;
@@ -67,7 +111,7 @@ function draw() {
                 push();
                 translate(0, 0, personDepth);
                 let translucentPersonColor = [30, 30, 30, 150];
-                push()
+                push();
                 for (let i = 0; i < 12; i++) {
                     for (let j = -2; j <= 2; j++) {
                         if (i === 0 && j === 0) continue;
@@ -82,9 +126,8 @@ function draw() {
                     }
                     translate(0, 0, 30);
                 }
-                pop()
-                drawPerson(0, [255, 0, 0,200]);
-
+                pop();
+                drawPerson(0, [255, 0, 0, 200]);
             }
         }
         pop();
@@ -141,7 +184,6 @@ function drawMirroredRoomContents() {
                 0.0996032 * milAdjusted ** 2 +
                 0.24418 * milAdjusted -
                 0.005);
-        
     }
     if (millis() < transitionStart) {
         drawUprightChair();
@@ -405,4 +447,8 @@ function lerpArrays(a, b, amt) {
 function windowResized() {
     resizeCanvas(windowWidth, windowHeight);
     perspective(radians(fovY), width / height, zNear, zFar);
+}
+
+class ScrollingText{
+    
 }
