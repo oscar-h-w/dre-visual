@@ -53,6 +53,14 @@ function draw() {
         push();
         scale(1, 1, i);
         drawMirroredRoomContents();
+        // one chair tipped
+        if (millis()>=5000){
+            if (i > 0){
+                drawUprightChair()
+            }else{
+                drawTippedtChair()
+            }
+        }
         pop();
     }
     // draw clear pane last so that objects will be visible through it
@@ -96,7 +104,10 @@ function drawMirroredRoomContents() {
         }
     }
     pop();
-    // chair
+    if(millis() < 5000) drawUprightChair()
+}
+
+function drawUprightChair(){
     push();
     fill(serverColor);
     specularMaterial(serverSpecular);
@@ -107,6 +118,18 @@ function drawMirroredRoomContents() {
     model(assets.chair.model);
     pop();
 }
+function drawTippedtChair(){
+    push();
+    fill(serverColor);
+    specularMaterial(serverSpecular);
+    translate(roomWidth / 3, roomHeight / 2 - 20, roomDepth - 130);
+    rotateX(HALF_PI)
+    scale(100);
+    model(assets.chair.model);
+    pop();
+}
+
+
 function drawServer() {
     push();
     fill(serverColor);
