@@ -20,6 +20,7 @@ let serverDepth = 70;
 let serverCornerRadius = 10;
 let serverBoxWidth = 50;
 let serverBoxHeight = 20;
+let personDepth = 100
 let antiClippingOffset = 0.1;
 let fovY = 70;
 let zNear = 5;
@@ -49,7 +50,7 @@ function draw() {
     orbitControl();
     drawRoom();
     // draw a rack of servers
-    for (let i = -1; i <= 1; i += 2) {
+    for (let i = 1; i >= -1; i -= 2) {
         push();
         scale(1, 1, i);
         drawMirroredRoomContents();
@@ -57,23 +58,33 @@ function draw() {
         if (millis() >= transitionStart) {
             if (i > 0) {
                 drawUprightChair();
+                push();
+                translate(0, 0, personDepth);
+                drawPerson();
+                pop();
             } else {
                 drawTippedChair();
                 push();
-                translate(0, 0, 100);
-                let translucentPersonColor = serverColor;
-                translucentPersonColor[3] = 150
+                translate(0, 0, personDepth);
+                let translucentPersonColor = [30, 30, 30, 255];
+                push()
                 for (let i = 0; i < 12; i++) {
                     for (let j = -2; j <= 2; j++) {
                         if (i === 0 && j === 0) continue;
                         push();
-                        translate(j * 50, /*-10*cos(millis()*0.001+0.5*i)*/0, 0);
+                        translate(
+                            j * 50,
+                            /*-10*cos(millis()*0.001+0.5*i)*/ 0,
+                            0,
+                        );
                         drawPerson(0, translucentPersonColor);
                         pop();
                     }
                     translate(0, 0, 30);
                 }
-                pop();
+                pop()
+                drawPerson(0, [255, 0, 0,150]);
+
             }
         }
         pop();
@@ -118,6 +129,7 @@ function drawMirroredRoomContents() {
             pop();
         }
     }
+    pop();
     let armWave = 0;
     // the wave is 5000 ms of hardcoded quartic
     if (millis() < 5000) {
@@ -129,14 +141,14 @@ function drawMirroredRoomContents() {
                 0.0996032 * milAdjusted ** 2 +
                 0.24418 * milAdjusted -
                 0.005);
+        
     }
-    pop();
-    push();
-    translate(0, 0, -100);
-    drawPerson(armWave);
-    pop();
     if (millis() < transitionStart) {
         drawUprightChair();
+        push();
+        translate(0, 0, personDepth);
+        drawPerson(armWave);
+        pop();
     }
 }
 
@@ -163,7 +175,7 @@ function drawTippedChair() {
     pop();
 }
 
-function drawPerson(armAngle = 0, fillColor=serverColor) {
+function drawPerson(armAngle = 0, fillColor = serverColor) {
     push();
     fill(fillColor);
     // TODO: fill(color(255, 0, 0, 50))
@@ -174,7 +186,7 @@ function drawPerson(armAngle = 0, fillColor=serverColor) {
     // head
     push();
     translate(0, -20, 0);
-    rotateX(HALF_PI)
+    rotateX(HALF_PI);
     sphere(10);
     pop();
     // legs
@@ -196,7 +208,7 @@ function drawPerson(armAngle = 0, fillColor=serverColor) {
     for (let i = -1; i <= 1; i += 2) {
         push();
         scale(i, 1, 1);
-        let angle = armAngle+0.8;
+        let angle = armAngle + 0.8;
         let length = 30;
         translate(
             (-length * Math.sin(angle)) / 2,
