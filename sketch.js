@@ -1,6 +1,6 @@
 // Only the front faces of planes take light
 // ignore the pollution
-// Chair flips from 5000 to 5200
+// Chair flips from 5000 to 5150
 let backgroundColor = Array(3).fill(70);
 let wallColor = [155, 155, 155];
 let wallSpecular = [10, 10, 10];
@@ -122,7 +122,8 @@ function drawTippedtChair(){
     push();
     fill(serverColor);
     specularMaterial(serverSpecular);
-    translate(roomWidth / 3, roomHeight / 2 - 20, roomDepth - 130);
+    translate(roomWidth / 3, roomHeight / 2 - 26, roomDepth - 100);
+    rotateY(-1.9)
     rotateX(HALF_PI)
     scale(100);
     model(assets.chair.model);
@@ -290,8 +291,9 @@ function drawMirrorPane() {
     //     mirrorFilterColor2,
     //     Math.min(Math.max(adjustedMillis, 0), 1),
     // );
-    currentColor = (millis() > 5000 && millis() < 5200)?mirrorFilterColor2:mirrorFilterColor1;
+    currentColor = (millis() > 5000 && millis() < 5150)?mirrorFilterColor2:mirrorFilterColor1;
     tint(currentColor);
+    if (millis() > 5000 && millis() < 5150) filter(GRAY)
     texture(assets.noiseTexture);
     plane(roomWidth, roomHeight);
     pop();
