@@ -66,7 +66,7 @@ function draw() {
                 drawTippedChair();
                 push();
                 translate(0, 0, personDepth);
-                let translucentPersonColor = [30, 30, 30, 255];
+                let translucentPersonColor = [30, 30, 30, 150];
                 push()
                 for (let i = 0; i < 12; i++) {
                     for (let j = -2; j <= 2; j++) {
@@ -83,7 +83,7 @@ function draw() {
                     translate(0, 0, 30);
                 }
                 pop()
-                drawPerson(0, [255, 0, 0,150]);
+                drawPerson(0, [255, 0, 0,200]);
 
             }
         }
