@@ -25,8 +25,6 @@ let words = [
     "elections",
     "scams",
     "CVEs",
-    "CVEs!",
-    "CVEs!!",
     "third quarter of 2026",
     "exploited",
     "fear",
@@ -34,12 +32,16 @@ let words = [
     "division",
     "kill",
     "lunacy",
-    "polarisation",
+    "polarization",
     "challenging",
     "r/AmITheAsshole",
     "society",
     "oppress",
     "divorced from reality",
+    "amplify",
+    "multiply",
+    "China",
+    "United States",
 ];
 let scrollingTexts = [];
 // Only the front faces of planes take light
@@ -51,6 +53,7 @@ let mirrorFilterColor1 = [255, 255, 255, 75];
 let mirrorFilterColor2 = [100, 100, 100, 240];
 let serverSpecular = [50, 50, 50];
 let serverColor = [30, 30, 30, 255];
+let translucentPersonColor = [30, 30, 30, 150];
 let pointIntensity = 0.3;
 let ambientLightIntensity = 0.9;
 let directionalLightIntensity = 0.9;
@@ -73,6 +76,7 @@ let serverModel;
 let assets = {
     noiseTexture: null,
     chair: { model: null, box: null },
+    font: null,
 };
 let transitionStart = 8000;
 let transitionEnd = 8150;
@@ -80,6 +84,7 @@ let transitionEnd = 8150;
 
 async function setup() {
     assets.noiseTexture = await loadImage("/assets/image.png");
+    assets.font = await loadFont("/assets/Roboto-Black.ttf");
     assets.chair.model = await loadModel("/assets/office-chair.obj");
     createCanvas(windowWidth, windowHeight, WEBGL);
     serverModel = buildGeometry(drawServer);
@@ -110,7 +115,6 @@ function draw() {
                 drawTippedChair();
                 push();
                 translate(0, 0, personDepth);
-                let translucentPersonColor = [30, 30, 30, 150];
                 push();
                 for (let i = 0; i < 12; i++) {
                     for (let j = -2; j <= 2; j++) {
@@ -191,6 +195,24 @@ function drawMirroredRoomContents() {
         translate(0, 0, personDepth);
         drawPerson(armWave);
         pop();
+    } else {
+        if (random() < 0.01) {
+            let scrollingText = new ScrollingText();
+        }
+        let toRemove = [];
+        for (let i = 0; i < scrollingTexts.length; i++) {
+            let item = scrollingTexts[i];
+            if (Math.abs(item.x) > roomWidth / 2 + item.width)
+                toRemove.push(item);
+            push();
+            item.advance();
+            translate(item.x, item.y, item.z);
+            item.drawModel();
+            pop();
+        }
+        scrollingTexts = scrollingTexts.filter(
+            (element) => !toRemove.includes(element),
+        );
     }
 }
 
@@ -220,7 +242,6 @@ function drawTippedChair() {
 function drawPerson(armAngle = 0, fillColor = serverColor) {
     push();
     fill(fillColor);
-    // TODO: fill(color(255, 0, 0, 50))
     translate(0, roomHeight / 2 - 55, 0);
     specularMaterial(serverSpecular);
     // body
@@ -449,6 +470,29 @@ function windowResized() {
     perspective(radians(fovY), width / height, zNear, zFar);
 }
 
-class ScrollingText{
-    
+class ScrollingText {
+    constructor() {
+        this.word = random(words);
+        this.model = assets.font.textToModel(this.word, 0, 0, {
+            sampleFactor: 2,
+        });
+        this.width = this.model.calculateBoundingBox().size.x;
+        this.dir = random([-1, 1]);
+        this.y = 0.9 * (random() - 0.5) * roomHeight;
+        this.z = random() * roomDepth;
+        // TODO
+        this.x = (this.dir * (roomWidth + this.width)) / 2;
+        this.vx = -30 * this.dir;
+        scrollingTexts.push(this);
+    }
+    drawModel() {
+        push();
+        fill(translucentPersonColor);
+        // specularMaterial(serverSpecular)
+        model(this.model);
+        pop();
+    }
+    advance() {
+        this.x += (deltaTime / 1000) * this.vx;
+    }
 }
