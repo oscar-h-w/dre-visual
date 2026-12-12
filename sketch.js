@@ -42,6 +42,7 @@ let words = [
     "multiply",
     "China",
     "United States",
+    "p(doom)",
 ];
 let scrollingTexts = [];
 // Only the front faces of planes take light
@@ -196,7 +197,7 @@ function drawMirroredRoomContents() {
         drawPerson(armWave);
         pop();
     } else {
-        if (random() < 0.01) {
+        if (scrollingTexts.length < 7 && random() / frameRate() > 0.003) {
             let scrollingText = new ScrollingText();
         }
         let toRemove = [];
@@ -481,7 +482,7 @@ class ScrollingText {
         this.y = 0.9 * (random() - 0.5) * roomHeight;
         this.z = random() * roomDepth;
         // TODO
-        this.x = (this.dir * (roomWidth + this.width)) / 2;
+        this.x = this.dir * (roomWidth / 2 + this.width);
         this.vx = -30 * this.dir;
         scrollingTexts.push(this);
     }
