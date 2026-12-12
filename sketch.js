@@ -1,6 +1,5 @@
 // Only the front faces of planes take light
 // ignore the pollution
-// Chair flips from 5000 to 5150
 let backgroundColor = Array(3).fill(70);
 let wallColor = [155, 155, 155];
 let wallSpecular = [10, 10, 10];
@@ -25,12 +24,13 @@ let antiClippingOffset = 0.1;
 let fovY = 70;
 let zNear = 5;
 let zFar = 5000;
+let serverModel;
 let assets = {
     noiseTexture: null,
     chair: { model: null, box: null },
 };
-let serverModel;
-
+let transitionStart = 8000;
+let transitionEnd = 8150;
 // cspell:ignore lerp
 
 async function setup() {
@@ -53,12 +53,21 @@ function draw() {
         push();
         scale(1, 1, i);
         drawMirroredRoomContents();
-        // one chair tipped
-        if (millis()>=5000){
-            if (i > 0){
-                drawUprightChair()
-            }else{
-                drawTippedtChair()
+        // one chair tipped with rows of people
+        if (millis() >= transitionStart) {
+            if (i > 0) {
+                drawUprightChair();
+            } else {
+                drawTippedChair();
+                push()
+            translate(0, 0, 100)
+            for (let i = -2; i <= 2; i++){
+                push()
+                translate(i*50, 0, 0)
+                drawPerson()
+                pop()
+            }
+            pop()
             }
         }
         pop();
@@ -103,11 +112,30 @@ function drawMirroredRoomContents() {
             pop();
         }
     }
+    let armWave = 0.8;
+    // the wave is 5000 ms of hardcoded quartic
+    if (millis() < 5000) {
+        // mess.
+        let milAdjusted = millis() / 1000;
+        armWave +=
+            2 *
+            (0.0101852 * milAdjusted ** 3 -
+                0.0996032 * milAdjusted ** 2 +
+                0.24418 * milAdjusted -
+                0.005);
+    }
     pop();
-    if(millis() < 5000) drawUprightChair()
+    push();
+    translate(0, 0, -150);
+    console.log(armWave);
+    drawPerson(armWave);
+    pop();
+    if (millis() < transitionStart) {
+        drawUprightChair();
+    }
 }
 
-function drawUprightChair(){
+function drawUprightChair() {
     push();
     fill(serverColor);
     specularMaterial(serverSpecular);
@@ -118,18 +146,62 @@ function drawUprightChair(){
     model(assets.chair.model);
     pop();
 }
-function drawTippedtChair(){
+function drawTippedChair() {
     push();
     fill(serverColor);
     specularMaterial(serverSpecular);
     translate(roomWidth / 3, roomHeight / 2 - 26, roomDepth - 100);
-    rotateY(-1.9)
-    rotateX(HALF_PI)
+    rotateY(-1.9);
+    rotateX(HALF_PI);
     scale(100);
     model(assets.chair.model);
     pop();
 }
 
+function drawPerson(armAngle = 0.8) {
+    push();
+    fill(serverColor);
+    translate(0, roomHeight / 2 - 55, 0);
+    specularMaterial(serverSpecular);
+    // body
+    box(5, 30, 5);
+    // head
+    push();
+    translate(0, -20, 0);
+    sphere(10);
+    pop();
+    // legs
+    for (let i = -1; i <= 1; i += 2) {
+        push();
+        scale(i, 1, 1);
+        let angle = 0.3;
+        let length = 40;
+        translate(
+            (-length * Math.sin(angle)) / 2,
+            15 + (length * Math.cos(angle)) / 2 - 1,
+            0,
+        );
+        rotateZ(angle);
+        box(5, length, 5);
+        pop();
+    }
+    // arms
+    for (let i = -1; i <= 1; i += 2) {
+        push();
+        scale(i, 1, 1);
+        let angle = armAngle;
+        let length = 30;
+        translate(
+            (-length * Math.sin(angle)) / 2,
+            (length * Math.cos(angle)) / 2 - 4,
+            0,
+        );
+        rotateZ(angle);
+        box(5, length, 5);
+        pop();
+    }
+    pop();
+}
 
 function drawServer() {
     push();
@@ -291,9 +363,12 @@ function drawMirrorPane() {
     //     mirrorFilterColor2,
     //     Math.min(Math.max(adjustedMillis, 0), 1),
     // );
-    currentColor = (millis() > 5000 && millis() < 5150)?mirrorFilterColor2:mirrorFilterColor1;
+    currentColor =
+        millis() > transitionStart && millis() < transitionEnd
+            ? mirrorFilterColor2
+            : mirrorFilterColor1;
     tint(currentColor);
-    if (millis() > 5000 && millis() < 5150) filter(GRAY)
+    if (millis() > transitionStart && millis() < transitionEnd) filter(GRAY);
     texture(assets.noiseTexture);
     plane(roomWidth, roomHeight);
     pop();
