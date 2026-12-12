@@ -81,6 +81,7 @@ let assets = {
 };
 let transitionStart = 8000;
 let transitionEnd = 8150;
+let glitchT = 0;
 // cspell:ignore lerp
 
 async function setup() {
@@ -99,6 +100,13 @@ function draw() {
     // debugMode();
     orbitControl();
     drawRoom();
+    let glitchNoise =
+        millis() > transitionEnd && noise(millis() * 0.003) < 0.25;
+    if (glitchNoise) glitchT = 5;
+    if (glitchT > 0) {
+        scale(1, 1, -1);
+    }
+    glitchT -= 1;
     // draw a rack of servers
     for (let i = 1; i >= -1; i -= 2) {
         push();
@@ -139,6 +147,7 @@ function draw() {
     }
     // draw clear pane last so that objects will be visible through it
     drawMirrorPane();
+    if(glitchT > 0)filter(BLUR, 1)
 }
 
 function drawMirroredRoomContents() {
