@@ -101,8 +101,8 @@ function draw() {
     orbitControl();
     drawRoom();
     let glitchNoise =
-        millis() > transitionEnd && noise(millis() * 0.003) < 0.2;
-    if (glitchNoise) glitchT = 10;
+        millis() > transitionEnd && noise(millis() * 0.003) < 0.2 + random() * 0.1;
+    if (glitchNoise) glitchT = 1;
     if (glitchT > 0) {
         scale(1, 1, -1);
     }
