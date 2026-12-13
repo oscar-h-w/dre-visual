@@ -241,8 +241,8 @@ function drawTippedChair() {
     push();
     fill(serverColor);
     specularMaterial(serverSpecular);
-    translate(roomWidth / 3, roomHeight / 2 - 26, roomDepth - 100);
-    rotateY(-1.9);
+    translate(roomWidth / 2 - 80, roomHeight / 2 - 26, roomDepth - 100);
+    rotateY(-2.2);
     rotateX(HALF_PI);
     scale(100);
     model(assets.chair.model);
