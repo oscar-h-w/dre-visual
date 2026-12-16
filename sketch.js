@@ -79,8 +79,8 @@ let assets = {
     chair: { model: null, box: null },
     font: null,
 };
-let transitionStart = 8000;
-let transitionEnd = 8150;
+let transitionStart = 800;
+let transitionEnd = 815;
 let glitchT = 0;
 // cspell:ignore lerp
 
@@ -101,7 +101,8 @@ function draw() {
     orbitControl();
     drawRoom();
     let glitchNoise =
-        millis() > transitionEnd && noise(millis() * 0.003) < 0.2 + random() * 0.1;
+        millis() > transitionEnd &&
+        noise(millis() * 0.003) < 0.2 + random() * 0.1;
     if (glitchNoise) glitchT = 1;
     if (glitchT > 0) {
         scale(1, 1, -1);
@@ -147,7 +148,7 @@ function draw() {
     }
     // draw clear pane last so that objects will be visible through it
     drawMirrorPane();
-    if(glitchT > 0)filter(BLUR, 1)
+    if (glitchT > 0) filter(BLUR, 1);
 }
 
 function drawMirroredRoomContents() {
@@ -212,7 +213,7 @@ function drawMirroredRoomContents() {
         let toRemove = [];
         for (let i = 0; i < scrollingTexts.length; i++) {
             let item = scrollingTexts[i];
-            if (Math.abs(item.x) > roomWidth / 2 + item.width)
+            if (Math.abs(item.x) > roomWidth / 2 + item.width / 2)
                 toRemove.push(item);
             push();
             item.advance();
@@ -491,12 +492,13 @@ class ScrollingText {
         this.y = 0.9 * (random() - 0.5) * roomHeight;
         this.z = random() * roomDepth;
         // TODO
-        this.x = this.dir * (roomWidth / 2 + this.width);
+        this.x = (this.dir * (roomWidth + this.width)) / 2;
         this.vx = -30 * this.dir;
         scrollingTexts.push(this);
     }
     drawModel() {
         push();
+        translate(-this.width / 2, 0, 0);
         fill(translucentPersonColor);
         // specularMaterial(serverSpecular)
         model(this.model);

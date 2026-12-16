@@ -1,5 +1,7 @@
 # dre-visual
 
+An art project I did for a class. It's a bit hyperbolic, and that's part of the point. **It flickers**.
+
 ## Getting Started
 
 Open `index.html` in your web browser and start editing `sketch.js`.
