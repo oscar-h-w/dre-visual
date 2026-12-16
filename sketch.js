@@ -79,15 +79,15 @@ let assets = {
     chair: { model: null, box: null },
     font: null,
 };
-let transitionStart = 800;
-let transitionEnd = 815;
+let transitionStart = 8000;
+let transitionEnd = 8150;
 let glitchT = 0;
 // cspell:ignore lerp
 
 async function setup() {
-    assets.noiseTexture = await loadImage("/assets/image.png");
-    assets.font = await loadFont("/assets/Roboto-Black.ttf");
-    assets.chair.model = await loadModel("/assets/office-chair.obj");
+    assets.noiseTexture = await loadImage("assets/image.png");
+    assets.font = await loadFont("assets/Roboto-Black.ttf");
+    assets.chair.model = await loadModel("assets/office-chair.obj");
     createCanvas(windowWidth, windowHeight, WEBGL);
     serverModel = buildGeometry(drawServer);
     assets.chair.box = assets.chair.model.calculateBoundingBox();
